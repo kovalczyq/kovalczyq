@@ -23,6 +23,9 @@ jobs:
             dist/github-snake.svg?color_snake=#1f2328&color_dots=#eaeef2,#c6ccd2,#8c959f,#59636e,#1f2328
             dist/github-snake-dark.svg?color_snake=#ffffff&color_dots=#161b22,#30363d,#6e7681,#9198a1,#f0f6fc
 
+      - name: utnij pasek pod wezem
+        run: python3 scripts/crop_snake.py dist/github-snake.svg dist/github-snake-dark.svg
+
       - name: zbuduj panel
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
