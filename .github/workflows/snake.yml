@@ -36,6 +36,7 @@ jobs:
           python3 scripts/calendar.py --data dist/data.json --theme dark --out dist/calendar-dark.svg
           python3 scripts/calendar.py --data dist/data.json --theme light --out dist/calendar-light.svg
           cp index.html dist/index.html
+          cp -r art dist/art
           touch dist/.nojekyll
 
       - uses: crazy-max/ghaction-github-pages@v3.1.0

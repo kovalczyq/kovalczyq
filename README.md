@@ -1,5 +1,5 @@
 <a href="https://kovalczyq.github.io/kovalczyq/">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="art/header-dark.svg"><img alt="Kacper K — Hobby dev" src="art/header-light.svg"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://kovalczyq.github.io/kovalczyq/art/header-dark.svg"><img alt="Kacper K — Hobby dev" src="https://kovalczyq.github.io/kovalczyq/art/header-light.svg"></picture>
 </a>
 
 <p align="center">
@@ -69,5 +69,5 @@
 <br>
 
 <a href="https://kovalczyq.github.io/kovalczyq/">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="art/footer-dark.svg"><img alt="$ ls ~/projects" src="art/footer-light.svg"></picture>
+  <picture><source media="(prefers-color-scheme: dark)" srcset="https://kovalczyq.github.io/kovalczyq/art/footer-dark.svg"><img alt="$ ls ~/projects" src="https://kovalczyq.github.io/kovalczyq/art/footer-light.svg"></picture>
 </a>
