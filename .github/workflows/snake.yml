@@ -33,6 +33,8 @@ jobs:
             --header art/header-light.svg --snake dist/github-snake.svg --out dist/panel-light.svg
           python3 scripts/data.py --user ${{ github.repository_owner }} \
             --header art/header-dark.svg --out dist/data.json
+          python3 scripts/calendar.py --data dist/data.json --theme dark --out dist/calendar-dark.svg
+          python3 scripts/calendar.py --data dist/data.json --theme light --out dist/calendar-light.svg
           cp index.html dist/index.html
           touch dist/.nojekyll
 
