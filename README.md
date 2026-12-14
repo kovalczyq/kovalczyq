@@ -34,4 +34,7 @@ $ cat about.txt
   <a href="https://discord.com/users/819502015662653461"><img src="https://img.shields.io/badge/Discord-161B22?style=flat-square&logo=discord&logoColor=F0F6FC" height="28" /></a>
 </p>
 
-<p align="center"><sub><code>$ exit</code></sub></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="art/footer-dark.svg">
+  <img alt="$ ls ~/projects" src="art/footer-light.svg">
+</picture>
