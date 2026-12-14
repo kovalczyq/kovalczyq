@@ -21,6 +21,13 @@ jobs:
             dist/github-snake.svg?color_snake=#000000&color_dots=#ebedf0,#c6c6c6,#8c8c8c,#4d4d4d,#1a1a1a
             dist/github-snake-dark.svg?color_snake=#ffffff&color_dots=#161b22,#3a3a3a,#6e6e6e,#a8a8a8,#ffffff
 
+      - name: usun pasek pod wezem
+        run: |
+          CUT=40
+          for f in dist/*.svg; do
+            perl -0pi -e 's/viewBox="(\S+) (\S+) (\S+) (\S+)"/"viewBox=\"$1 $2 $3 ".($4-'"$CUT"')."\""/e; s/(<svg[^>]*?\sheight=")([\d.]+)/$1.($2-'"$CUT"')/e' "$f"
+          done
+
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
           target_branch: output
