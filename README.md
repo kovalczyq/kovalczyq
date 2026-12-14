@@ -1,7 +1,7 @@
 <a href="https://kovalczyq.github.io/kovalczyq/">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kovalczyq/kovalczyq/output/panel-dark.svg">
-    <img alt="Kacper K — Hobby dev" src="https://raw.githubusercontent.com/kovalczyq/kovalczyq/output/panel-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/kovalczyq/kovalczyq/output/panel-dark.svg?v=2">
+    <img alt="Kacper K — Hobby dev" src="https://raw.githubusercontent.com/kovalczyq/kovalczyq/output/panel-light.svg?v=2">
   </picture>
 </a>
 
