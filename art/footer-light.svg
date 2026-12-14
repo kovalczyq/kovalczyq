@@ -15,7 +15,7 @@ text{white-space:pre}
 <path d="M0 20 a20 20 0 0 1 20 -20 h1620 a20 20 0 0 1 20 20 v40 h-1660z" fill="#eaeef2"/>
 <rect y="58" width="1660" height="2" fill="#d1d9e0"/>
 <circle cx="36" cy="30" r="9" fill="#ff5f57"/><circle cx="66" cy="30" r="9" fill="#febc2e"/><circle cx="96" cy="30" r="9" fill="#28c840"/>
-<text x="830" y="38" font-family="ui-monospace, 'Cascadia Code', Consolas, 'Fira Code', monospace" font-size="24" fill="#59636e" text-anchor="middle">@kovalczyq — zsh</text>
+
 <g class="screen">
   <text x="72" y="125" font-family="ui-monospace, 'Cascadia Code', Consolas, 'Fira Code', monospace" font-size="30" font-weight="500" fill="#1f2328">$ <tspan fill="#1f2328">ls ~/projects</tspan></text>
   <g class="motion-only type">
