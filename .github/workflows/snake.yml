@@ -1,8 +1,8 @@
-name: generate snake
+name: generate panel
 
 on:
   schedule:
-    - cron: "0 */24 * * *"
+    - cron: "0 */12 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -14,19 +14,23 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+
       - uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
-            dist/github-snake.svg?color_snake=#000000&color_dots=#ebedf0,#c6c6c6,#8c8c8c,#4d4d4d,#1a1a1a
-            dist/github-snake-dark.svg?color_snake=#ffffff&color_dots=#161b22,#3a3a3a,#6e6e6e,#a8a8a8,#ffffff
+            dist/github-snake.svg?color_snake=#1f2328&color_dots=#eaeef2,#c6ccd2,#8c959f,#59636e,#1f2328
+            dist/github-snake-dark.svg?color_snake=#ffffff&color_dots=#161b22,#30363d,#6e7681,#9198a1,#f0f6fc
 
-      - name: usun pasek pod wezem
+      - name: zbuduj panel
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          CUT=40
-          for f in dist/*.svg; do
-            perl -0pi -e 's/viewBox="(\S+) (\S+) (\S+) (\S+)"/"viewBox=\"$1 $2 $3 ".($4-'"$CUT"')."\""/e; s/(<svg[^>]*?\sheight=")([\d.]+)/$1.($2-'"$CUT"')/e' "$f"
-          done
+          python3 scripts/panel.py --user ${{ github.repository_owner }} --theme dark \
+            --header art/header-dark.svg --snake dist/github-snake-dark.svg --out dist/panel-dark.svg
+          python3 scripts/panel.py --user ${{ github.repository_owner }} --theme light \
+            --header art/header-light.svg --snake dist/github-snake.svg --out dist/panel-light.svg
 
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:
