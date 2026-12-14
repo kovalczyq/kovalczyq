@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kacper K — Hobby dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Saira:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#010409; --bar:#161b22; --box:#0d1117; --border:#30363d;
+    --fg:#f0f6fc; --dim:#9198a1; --faint:#6e7681;
+    --l0:#161b22; --l1:#30363d; --l2:#6e7681; --l3:#9198a1; --l4:#f0f6fc;
+    --mono:'Fira Code', ui-monospace, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#0d1117;color:var(--fg);font-family:var(--mono)}
+  body{padding:40px 16px;display:flex;justify-content:center}
+  a{color:inherit}
+  .win{width:100%;max-width:1000px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+  .bar{height:36px;background:var(--bar);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;padding:0 14px}
+  .dot{width:12px;height:12px;border-radius:50%}
+  .body{padding:28px 40px 32px}
+  .p{font-weight:500;font-size:16px;margin:28px 0 10px}
+  .p:first-child{margin-top:0}
+  .p::before{content:"$ ";color:#fff}
+  .dimt{color:var(--dim);font-size:15px;line-height:1.75}
+  .hero{display:flex;justify-content:space-between;align-items:center;gap:20px}
+  .name{font-family:'Saira',system-ui,sans-serif;font-weight:700;font-size:56px;line-height:1.05;margin:4px 0}
+  .avatar{width:104px;height:104px;border-radius:12px;border:1px solid var(--border);object-fit:cover;flex:none}
+  hr{border:0;border-top:1px solid var(--border);margin:26px 0 0}
+  .badges{display:flex;flex-wrap:wrap;gap:8px}
+  .badges img{height:28px}
+  /* statystyki */
+  .tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+  .tile{background:var(--box);border:1px solid var(--border);border-radius:10px;padding:16px 8px;text-align:center;transition:border-color .2s,transform .2s}
+  .tile:hover{border-color:var(--dim);transform:translateY(-2px)}
+  .tile b{display:block;font-family:'Saira',system-ui,sans-serif;font-size:34px;line-height:1.1}
+  .tile span{color:var(--dim);font-size:11px;white-space:nowrap}
+  /* kalendarz */
+  .years{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+  .years button{font:inherit;font-size:13px;background:var(--box);color:var(--dim);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer}
+  .years button:hover{color:var(--fg)}
+  .years button.on{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+  .calwrap{overflow-x:auto;padding-bottom:4px;scrollbar-color:var(--border) transparent}
+  .cal{display:grid;grid-template-columns:repeat(var(--cols,53),minmax(0,1fr));grid-template-rows:14px repeat(7,auto);gap:3px;width:100%;min-width:620px}
+  .cal .m{font-size:10px;color:var(--dim);white-space:nowrap;grid-row:1;overflow:visible;width:0}
+  .cal .d{aspect-ratio:1;border-radius:2px;background:var(--l0);cursor:pointer;outline-offset:1px}
+  .cal .d:hover,.cal .d.sel{outline:1px solid var(--fg)}
+  .cal .x{aspect-ratio:1}
+  .calfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:var(--dim);font-size:13px;gap:10px;flex-wrap:wrap}
+  .legend{display:flex;align-items:center;gap:3px}
+  .legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+  #tip{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);font-size:12px;padding:5px 9px;border-radius:6px;white-space:nowrap;transform:translate(-50%,-130%);opacity:0;transition:opacity .1s;z-index:9}
+  /* projekty */
+  .repos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .repo{display:block;text-decoration:none;background:var(--box);border:1px solid var(--border);border-radius:10px;padding:12px 14px;transition:border-color .2s}
+  .repo:hover{border-color:var(--dim)}
+  .repo b{font-weight:600;font-size:14px}
+  .repo p{margin:4px 0 8px;color:var(--dim);font-size:12px;min-height:1em}
+  .repo small{color:var(--faint);font-size:11px;display:flex;gap:12px}
+  .more{font:inherit;font-size:13px;background:none;border:0;color:var(--dim);cursor:pointer;padding:8px 0 0}
+  .more:hover{color:var(--fg)}
+  /* terminal */
+  #out .line{font-size:14px;line-height:1.7;color:var(--dim);white-space:pre-wrap}
+  #out .cmd{color:var(--fg)}
+  #out .cmd::before{content:"$ ";color:#fff}
+  .input{display:flex;align-items:center;font-size:15px;margin-top:6px}
+  .input::before{content:"$ ";white-space:pre;font-weight:500}
+  .input input{flex:1;background:none;border:0;outline:0;color:var(--fg);font:inherit;caret-color:var(--fg)}
+  .hint{color:var(--faint);font-size:12px;margin-top:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chips button{font:inherit;font-size:12px;background:var(--box);color:var(--dim);border:1px solid var(--border);border-radius:6px;padding:3px 9px;cursor:pointer}
+  .chips button:hover{color:var(--fg);border-color:var(--dim)}
+  @media (max-width:720px){
+    .body{padding:22px 18px}
+    .tiles{grid-template-columns:repeat(2,1fr)}
+    .repos{grid-template-columns:1fr}
+    .name{font-size:40px}
+    .avatar{width:72px;height:72px}
+  }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span></div>
+  <div class="body">
+    <div class="hero">
+      <div>
+        <div class="p">o mnie</div>
+        <div class="name">Kacper K</div>
+        <div class="dimt"># Hobby dev</div>
+      </div>
+      <img class="avatar" id="avatar" alt="">
+    </div>
+    <hr>
+
+    <div class="p">cat about.txt</div>
+    <div class="dimt">→ Głównie C++, aplikacje i cheaty<br>→ Aktualnie: uczę się czegoś nowego każdego dnia</div>
+
+    <div class="p">stack</div>
+    <div class="badges">
+      <img src="https://img.shields.io/badge/C++-161B22?style=flat-square&logo=cplusplus&logoColor=F0F6FC" alt="C++">
+      <img src="https://img.shields.io/badge/Visual%20Studio-161B22?style=flat-square&logo=visualstudio&logoColor=F0F6FC" alt="Visual Studio">
+      <img src="https://img.shields.io/badge/VS%20Code-161B22?style=flat-square&logo=visualstudiocode&logoColor=F0F6FC" alt="VS Code">
+      <img src="https://img.shields.io/badge/Git-161B22?style=flat-square&logo=git&logoColor=F0F6FC" alt="Git">
+      <img src="https://img.shields.io/badge/Windows-161B22?style=flat-square&logo=windows&logoColor=F0F6FC" alt="Windows">
+    </div>
+
+    <div class="p">gh stats</div>
+    <div class="tiles" id="tiles"></div>
+
+    <div class="p">git log --graph</div>
+    <div class="years" id="years"></div>
+    <div class="calwrap"><div class="cal" id="cal"></div></div>
+    <div class="calfoot">
+      <span id="caltext">Najedź na kratkę, żeby zobaczyć dzień</span>
+      <span class="legend">mniej <i style="background:var(--l0)"></i><i style="background:var(--l1)"></i><i style="background:var(--l2)"></i><i style="background:var(--l3)"></i><i style="background:var(--l4)"></i> więcej</span>
+    </div>
+
+    <div class="p">ls ~/projects</div>
+    <div class="repos" id="repos"></div>
+    <button class="more" id="more" hidden></button>
+
+    <div class="p" style="margin-bottom:4px">./terminal</div>
+    <div id="out"></div>
+    <label class="input"><input id="cmd" autocomplete="off" spellcheck="false" aria-label="komenda"></label>
+    <div class="chips" id="chips"></div>
+    <div class="hint" id="gen"></div>
+  </div>
+</div>
+<div id="tip"></div>
+
+<script>
+const USER = "kovalczyq";
+const DISCORD = "https://discord.com/users/819502015662653461";
+const MONTHS = ["sty","lut","mar","kwi","maj","cze","lip","sie","wrz","paź","lis","gru"];
+const MONTHS_G = ["stycznia","lutego","marca","kwietnia","maja","czerwca","lipca","sierpnia","września","października","listopada","grudnia"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function plural(n, one, few, many){
+  if (n === 1) return one;
+  const d = n % 10, h = n % 100;
+  return (d >= 2 && d <= 4 && !(h >= 12 && h <= 14)) ? few : many;
+}
+const kontr = n => `${n} ${plural(n, "kontrybucja", "kontrybucje", "kontrybucji")}`;
+const dni = n => `${n} ${plural(n, "dzień", "dni", "dni")}`;
+const fmtDate = iso => { const [y,m,d] = iso.split("-").map(Number); return `${d} ${MONTHS_G[m-1]} ${y}`; };
+function ago(iso){
+  const days = Math.floor((Date.now() - new Date(iso)) / 864e5);
+  if (days < 1) return "dzisiaj";
+  if (days < 30) return `${dni(days)} temu`;
+  const mo = Math.floor(days / 30);
+  if (mo < 12) return `${mo} mies. temu`;
+  return `${Math.floor(mo / 12)} ${plural(Math.floor(mo/12), "rok", "lata", "lat")} temu`;
+}
+
+async function load(){
+  for (const url of ["data.json", `https://raw.githubusercontent.com/${USER}/${USER}/output/data.json`]){
+    try { const r = await fetch(url, {cache:"no-store"}); if (r.ok) return await r.json(); } catch(e){}
+  }
+  throw new Error("brak danych");
+}
+
+/* ---------- statystyki ---------- */
+function tiles(d){
+  const yearNow = new Date().getFullYear();
+  const thisYear = Object.entries(d.days).filter(([k]) => k.startsWith(yearNow)).reduce((a,[,v]) => a+v, 0);
+  const items = [
+    [d.stats.total, "kontrybucje"],
+    [d.stats.current, "aktualny streak"],
+    [d.stats.longest, "najdłuższy streak"],
+    [thisYear, `w ${yearNow}`],
+    [d.stats.stars, "gwiazdki"],
+  ];
+  $("tiles").innerHTML = items.map(([n,l]) => `<div class="tile"><b data-n="${n}">0</b><span>${l}</span></div>`).join("");
+  document.querySelectorAll(".tile b").forEach(el => {
+    const n = +el.dataset.n, t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 900); el.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+
+/* ---------- kalendarz ---------- */
+let DATA, selYear;
+function level(c, max){
+  if (!c) return 0;
+  const r = c / max;
+  return r > .75 ? 4 : r > .5 ? 3 : r > .25 ? 2 : 1;
+}
+function years(){
+  const ys = [...new Set(Object.keys(DATA.days).map(k => +k.slice(0,4)))].sort((a,b) => b-a);
+  $("years").innerHTML = ys.map(y => `<button data-y="${y}">${y}</button>`).join("");
+  $("years").onclick = e => { const y = e.target.dataset.y; if (y) drawCal(+y); };
+  drawCal(ys[0]);
+}
+function drawCal(year){
+  selYear = year;
+  document.querySelectorAll("#years button").forEach(b => b.classList.toggle("on", +b.dataset.y === year));
+  const start = new Date(Date.UTC(year, 0, 1));
+  const end = new Date(Date.UTC(year, 11, 31));
+  const cells = [];
+  const offset = start.getUTCDay();          // niedziela = 0, jak na GitHubie
+  const vals = Object.entries(DATA.days).filter(([k]) => k.startsWith(year)).map(([,v]) => v);
+  const max = Math.max(1, ...vals);
+  const total = vals.reduce((a,b) => a+b, 0);
+  let col = 1, lastMonth = -1, html = "";
+  for (let i = 0; i < offset; i++) html += `<span class="x" style="grid-column:1;grid-row:${i+2}"></span>`;
+  for (let t = start, i = offset; t <= end; t = new Date(t.getTime() + 864e5), i++){
+    col = Math.floor(i / 7) + 1;
+    const row = (i % 7) + 2;
+    const iso = t.toISOString().slice(0,10);
+    const m = t.getUTCMonth();
+    if (m !== lastMonth && row <= 3) { html += `<span class="m" style="grid-column:${col}">${MONTHS[m]}</span>`; lastMonth = m; }
+    else if (m !== lastMonth && row > 3) { html += `<span class="m" style="grid-column:${col+1}">${MONTHS[m]}</span>`; lastMonth = m; }
+    const c = DATA.days[iso];
+    if (c === undefined) { html += `<span class="x" style="grid-column:${col};grid-row:${row}"></span>`; continue; }
+    html += `<span class="d" tabindex="0" data-iso="${iso}" data-c="${c}" style="grid-column:${col};grid-row:${row};background:var(--l${level(c,max)})"></span>`;
+  }
+  $("cal").style.setProperty("--cols", col);
+  $("cal").innerHTML = html;
+  $("caltext").textContent = `${kontr(total)} w ${year} · najedź na kratkę`;
+}
+const tip = $("tip");
+function showTip(el){
+  const r = el.getBoundingClientRect();
+  tip.textContent = `${kontr(+el.dataset.c)} · ${fmtDate(el.dataset.iso)}`;
+  tip.style.left = (r.left + r.width/2) + "px"; tip.style.top = r.top + "px"; tip.style.opacity = 1;
+}
+$("cal").addEventListener("mouseover", e => { if (e.target.classList.contains("d")) showTip(e.target); });
+$("cal").addEventListener("focusin", e => { if (e.target.classList.contains("d")) showTip(e.target); });
+$("cal").addEventListener("mouseleave", () => tip.style.opacity = 0);
+$("cal").addEventListener("focusout", () => tip.style.opacity = 0);
+$("cal").addEventListener("click", e => {
+  const el = e.target; if (!el.classList.contains("d")) return;
+  document.querySelectorAll(".cal .d.sel").forEach(x => x.classList.remove("sel"));
+  el.classList.add("sel");
+  $("caltext").textContent = `→ ${fmtDate(el.dataset.iso)}: ${kontr(+el.dataset.c)}`;
+});
+window.addEventListener("scroll", () => tip.style.opacity = 0, {passive:true});
+
+/* ---------- projekty ---------- */
+let showAll = false;
+function repos(){
+  const list = [...DATA.repos].sort((a,b) => b.stars - a.stars || b.updated.localeCompare(a.updated));
+  const shown = showAll ? list : list.slice(0, 6);
+  $("repos").innerHTML = shown.map(r => `<a class="repo" href="${esc(r.url)}" target="_blank" rel="noopener">
+      <b>${esc(r.name)}</b><p>${esc(r.desc)}</p>
+      <small>${r.lang ? `<span>● ${esc(r.lang)}</span>` : ""}<span>★ ${r.stars}</span><span>${ago(r.updated)}</span></small></a>`).join("");
+  $("more").hidden = list.length <= 6;
+  $("more").textContent = showAll ? "↑ pokaż mniej" : `↓ pokaż wszystkie (${list.length})`;
+}
+$("more").onclick = () => { showAll = !showAll; repos(); };
+
+/* ---------- terminal ---------- */
+const CMDS = {
+  help: () => "dostępne komendy: about, stats, streak, projects, discord, github, date, clear",
+  about: () => "Kacper K — hobby dev\n→ Głównie C++, aplikacje i cheaty\n→ Aktualnie: uczę się czegoś nowego każdego dnia",
+  stats: () => `kontrybucje: ${DATA.stats.total}\nrepozytoria: ${DATA.stats.repos}\ngwiazdki: ${DATA.stats.stars}\nfollowersi: ${DATA.followers}`,
+  streak: () => `aktualny streak: ${dni(DATA.stats.current)}\nnajdłuższy streak: ${dni(DATA.stats.longest)}`,
+  projects: () => DATA.repos.map(r => `${r.name}${r.stars ? `  ★${r.stars}` : ""}`).join("\n"),
+  discord: () => { window.open(DISCORD, "_blank", "noopener"); return "otwieram Discorda…"; },
+  github: () => { window.open(`https://github.com/${USER}`, "_blank", "noopener"); return "otwieram GitHuba…"; },
+  date: () => new Date().toLocaleString("pl-PL"),
+  clear: () => { $("out").innerHTML = ""; return null; },
+  whoami: () => "gość — ale miło, że wpadłeś 🙂",
+  sudo: () => "nice try.",
+};
+function run(raw){
+  const c = raw.trim(); if (!c) return;
+  const name = c.split(/\s+/)[0].toLowerCase();
+  const res = CMDS[name] ? CMDS[name]() : `zsh: command not found: ${name} (wpisz help)`;
+  if (res === null) return;
+  $("out").insertAdjacentHTML("beforeend", `<div class="line cmd">${esc(c)}</div><div class="line">${esc(res)}</div>`);
+}
+const history = []; let hi = 0;
+$("cmd").addEventListener("keydown", e => {
+  if (e.key === "Enter"){ run(e.target.value); if (e.target.value.trim()) history.push(e.target.value); hi = history.length; e.target.value = ""; }
+  else if (e.key === "ArrowUp" && hi > 0){ e.target.value = history[--hi]; e.preventDefault(); }
+  else if (e.key === "ArrowDown"){ hi = Math.min(history.length, hi + 1); e.target.value = history[hi] || ""; }
+  else if (e.key === "Tab"){ const m = Object.keys(CMDS).find(k => k.startsWith(e.target.value)); if (m) e.target.value = m; e.preventDefault(); }
+});
+$("chips").innerHTML = ["about","stats","streak","projects","discord"].map(c => `<button>${c}</button>`).join("");
+$("chips").onclick = e => { if (e.target.tagName === "BUTTON") run(e.target.textContent); };
+
+load().then(d => {
+  DATA = d;
+  $("avatar").src = d.avatar;
+  tiles(d); years(); repos();
+  run("help");
+  $("gen").textContent = `dane z ${new Date(d.generated).toLocaleString("pl-PL")} · odświeżane automatycznie`;
+}).catch(() => {
+  $("out").innerHTML = `<div class="line">nie udało się wczytać danych — uruchom akcję „generate panel” na GitHubie</div>`;
+});
+</script>
+</body>
+</html>

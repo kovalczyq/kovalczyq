@@ -31,6 +31,8 @@ jobs:
             --header art/header-dark.svg --snake dist/github-snake-dark.svg --out dist/panel-dark.svg
           python3 scripts/panel.py --user ${{ github.repository_owner }} --theme light \
             --header art/header-light.svg --snake dist/github-snake.svg --out dist/panel-light.svg
+          python3 scripts/data.py --user ${{ github.repository_owner }} \
+            --header art/header-dark.svg --out dist/data.json
 
       - uses: crazy-max/ghaction-github-pages@v3.1.0
         with:

@@ -4,94 +4,96 @@ Uzycie (w GitHub Actions):
   python scripts/panel.py --user kovalczyq --theme dark \
       --header art/header-dark.svg --snake dist/github-snake-dark.svg \
       --out dist/panel-dark.svg
-Statystyki sa pobierane z GitHub GraphQL (zmienna GITHUB_TOKEN).
-Do testow mozna podac --mock '{"total":114,...}'.
+Karty statystyk, plakietki i font sa pobierane z internetu podczas budowania
+i wklejane do srodka panelu.
 """
-import argparse, datetime as dt, html, json, os, re, urllib.request
+import argparse, base64, html, os, re, urllib.parse, urllib.request
 
 # ---------- TU ZMIENIASZ TEKSTY ----------
-NAME = "Kacper K"
+TOP_CMD = "o mnie"
+NAME = "Kacper K"          # font nazwy ma tylko te litery: po zmianie nazwy moze wygladac inaczej
 TAGLINE = "# Hobby dev"
 ABOUT = [
     "→ Głównie C++, aplikacje i cheaty",
     "→ Aktualnie: uczę się czegoś nowego każdego dnia",
 ]
-STACK = "C++ · Visual Studio · VS Code · Git · Windows"
+# (nazwa na plakietce, ikona z simpleicons.org)
+STACK = [
+    ("C++", "cplusplus"),
+    ("Visual Studio", "visualstudio"),
+    ("VS Code", "visualstudiocode"),
+    ("Git", "git"),
+    ("Windows", "windows"),
+]
 # -----------------------------------------
 
 THEMES = {
     "dark": dict(bg="#010409", bar="#161b22", border="#30363d", fg="#f0f6fc",
-                 dim="#9198a1", prompt="#ffffff", box="#0d1117"),
+                 dim="#9198a1", prompt="#ffffff", badge="161B22", badge_logo="F0F6FC",
+                 card=dict(bg="010409", border="30363D", title="F0F6FC", text="9198A1",
+                           icon="F0F6FC", ring="F0F6FC")),
     "light": dict(bg="#f6f8fa", bar="#eaeef2", border="#d1d9e0", fg="#1f2328",
-                  dim="#59636e", prompt="#1f2328", box="#ffffff"),
+                  dim="#59636e", prompt="#1f2328", badge="1F2328", badge_logo="FFFFFF",
+                  card=dict(bg="FFFFFF", border="D1D9E0", title="1F2328", text="59636E",
+                            icon="1F2328", ring="1F2328")),
 }
-MONO = "'Fira Code', ui-monospace, Consolas, monospace"
+MONO = "'PanelMono', ui-monospace, Consolas, monospace"
 SANS = "'Saira', system-ui, sans-serif"
 W = 1660
 X0 = 72
+FONT_URL = "https://cdn.jsdelivr.net/npm/@fontsource/fira-code@5/files/fira-code-{sub}-{w}-normal.woff2"
+RANGES = {
+    "latin": "U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,"
+             "U+0329,U+2000-206F,U+20AC,U+2122,U+2190-2199,U+2212,U+2215,U+FEFF,U+FFFD",
+    "latin-ext": "U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,"
+                 "U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,"
+                 "U+2113,U+2C60-2C7F,U+A720-A7FF",
+}
 
 
-def gql(query, variables, token):
-    req = urllib.request.Request(
-        "https://api.github.com/graphql",
-        data=json.dumps({"query": query, "variables": variables}).encode(),
-        headers={"Authorization": f"bearer {token}", "User-Agent": "profile-panel"},
-    )
+def get(url):
+    req = urllib.request.Request(url, headers={"User-Agent": "profile-panel"})
     with urllib.request.urlopen(req, timeout=30) as r:
-        data = json.load(r)
-    if "errors" in data:
-        raise SystemExit(f"GraphQL error: {data['errors']}")
-    return data["data"]
+        return r.read()
 
 
-def fetch_stats(user, token):
-    base = gql(
-        """query($u:String!){user(login:$u){createdAt
-        repositories(ownerAffiliations:OWNER,isFork:false,first:100){nodes{stargazerCount}}
-        contributionsCollection{totalCommitContributions}}}""",
-        {"u": user}, token)["user"]
-    stars = sum(n["stargazerCount"] for n in base["repositories"]["nodes"])
-    commits = base["contributionsCollection"]["totalCommitContributions"]
+def try_get(url):
+    try:
+        return get(url)
+    except Exception as e:  # panel ma sie zbudowac nawet gdy jakis serwis nie odpowiada
+        print("UWAGA: nie udalo sie pobrac", url, "-", e)
+        return None
 
-    created = dt.datetime.fromisoformat(base["createdAt"].replace("Z", "+00:00"))
-    now = dt.datetime.now(dt.timezone.utc)
-    days = {}
-    start = created
-    while start < now:
-        end = min(start + dt.timedelta(days=365), now)
-        cal = gql(
-            """query($u:String!,$f:DateTime!,$t:DateTime!){user(login:$u){
-            contributionsCollection(from:$f,to:$t){contributionCalendar{
-            weeks{contributionDays{date contributionCount}}}}}}""",
-            {"u": user, "f": start.isoformat(), "t": end.isoformat()}, token)
-        for w in cal["user"]["contributionsCollection"]["contributionCalendar"]["weeks"]:
-            for d in w["contributionDays"]:
-                days[d["date"]] = d["contributionCount"]
-        start = end
 
-    ordered = sorted(days.items())
-    total = sum(c for _, c in ordered)
-    longest = run = 0
-    for _, c in ordered:
-        run = run + 1 if c > 0 else 0
-        longest = max(longest, run)
-    # aktualny streak: dzisiaj bez commita jeszcze go nie przerywa
-    current = 0
-    seq = [c for _, c in ordered]
-    if seq and seq[-1] == 0:
-        seq = seq[:-1]
-    for c in reversed(seq):
-        if c == 0:
-            break
-        current += 1
-    return dict(total=total, current=current, longest=longest,
-                commits=commits, stars=stars)
+def data_uri(raw, mime):
+    return f"data:{mime};base64,{base64.b64encode(raw).decode()}"
+
+
+def svg_size(raw):
+    tag = re.search(r"<svg[^>]*>", raw.decode("utf-8", "replace")).group(0)
+    w = re.search(r"""\swidth=["']([\d.]+)""", tag)
+    h = re.search(r"""\sheight=["']([\d.]+)""", tag)
+    if w and h:
+        return float(w.group(1)), float(h.group(1))
+    vb = re.search(r"""viewBox=["']([^"']+)""", tag).group(1).replace(",", " ").split()
+    return float(vb[2]), float(vb[3])
+
+
+def mono_fonts():
+    css = ""
+    for w in (400, 500):
+        for sub, rng in RANGES.items():
+            raw = try_get(FONT_URL.format(sub=sub, w=w))
+            if raw:
+                css += (f"@font-face{{font-family:'PanelMono';font-weight:{w};unicode-range:{rng};"
+                        f"src:url({data_uri(raw, 'font/woff2')}) format('woff2');}}")
+    return css
 
 
 def header_assets(path):
-    """Bierze fonty i zdjecie z istniejacego banera (art/header-*.svg)."""
+    """Bierze font nazwy (Saira) i zdjecie z istniejacego banera (art/header-*.svg)."""
     s = open(path, encoding="utf-8").read()
-    fonts = "".join(re.findall(r"@font-face\{[^}]*\}", s))
+    fonts = "".join(f for f in re.findall(r"@font-face\{[^}]*\}", s) if "Saira" in f)
     img = re.search(r'<image href="(data:image/[^"]+)"', s)
     return fonts, (img.group(1) if img else None)
 
@@ -102,17 +104,16 @@ def snake_block(path, x, y, width):
     m = re.search(r"<svg([^>]*)>(.*)</svg>", s, re.S)
     attrs, inner = m.group(1), m.group(2)
     vx, vy, vw, vh = map(float, re.search(r'viewBox="([^"]+)"', attrs).group(1).split())
-    grid_bottom = 7 * 16 + 4          # 7 rzedow po 16px + maly margines
-    vh = min(vh, grid_bottom - vy)    # wszystko nizej (pasek) jest ucinane
+    grid_bottom = 7 * 16 + 4
+    vh = min(vh, grid_bottom - vy)
     height = width * vh / vw
     out = (f'<svg x="{x}" y="{y}" width="{width}" height="{height:.1f}" '
            f'viewBox="{vx} {vy} {vw} {vh}" overflow="hidden">{inner}</svg>')
     return out, height
 
 
-def t(x, y, text, size, fill, font=MONO, weight=400, anchor="start", cls=""):
-    c = f' class="{cls}"' if cls else ""
-    return (f'<text{c} x="{x}" y="{y}" font-family="{html.escape(font)}" font-size="{size}" '
+def t(x, y, text, size, fill, font=MONO, weight=400, anchor="start"):
+    return (f'<text x="{x}" y="{y}" font-family="{html.escape(font)}" font-size="{size}" '
             f'font-weight="{weight}" fill="{fill}" text-anchor="{anchor}">{html.escape(text)}</text>')
 
 
@@ -121,14 +122,37 @@ def prompt(y, cmd, c):
             f'fill="{c["prompt"]}">$ <tspan fill="{c["fg"]}">{html.escape(cmd)}</tspan></text>')
 
 
-def build(stats, theme, header, snake, user):
-    c = THEMES[theme]
-    fonts, avatar = header_assets(header)
-    parts = []
-    y = 60
+def badges(c):
+    out = []
+    for label, logo in STACK:
+        url = ("https://img.shields.io/badge/" + urllib.parse.quote(label.replace("-", "--")) +
+               f"-{c['badge']}?style=flat-square&logo={logo}&logoColor={c['badge_logo']}")
+        raw = try_get(url)
+        if raw:
+            out.append(raw)
+    return out
 
-    # --- whoami ---
-    parts.append(prompt(141, "whoami", c))
+
+def cards(user, c):
+    k = c["card"]
+    stats = ("https://github-readme-stats.vercel.app/api?username=" + user +
+             f"&show_icons=true&hide_rank=true&border_radius=12&custom_title=Stats&disable_animations=true"
+             f"&bg_color={k['bg']}&border_color={k['border']}&title_color={k['title']}"
+             f"&text_color={k['text']}&icon_color={k['icon']}")
+    streak = ("https://streak-stats.demolab.com/?user=" + user +
+              f"&background={k['bg']}&border={k['border']}&stroke={k['border']}&ring={k['ring']}"
+              f"&fire={k['ring']}&currStreakNum={k['title']}&sideNums={k['title']}"
+              f"&currStreakLabel={k['title']}&sideLabels={k['text']}&dates={k['text']}&border_radius=12&disable_animations=true")
+    return [r for r in (try_get(stats), try_get(streak)) if r]
+
+
+def build(theme, header, snake, user):
+    c = THEMES[theme]
+    saira, avatar = header_assets(header)
+    parts = []
+
+    # --- o mnie ---
+    parts.append(prompt(141, TOP_CMD, c))
     parts.append(t(X0, 250, NAME, 92, c["fg"], SANS, 700))
     parts.append(t(X0, 313, TAGLINE, 28, c["dim"], weight=500))
     if avatar:
@@ -145,31 +169,39 @@ def build(stats, theme, header, snake, user):
     for line in ABOUT:
         y += 45
         parts.append(t(X0, y, line, 28, c["dim"]))
-    y += 45
-    parts.append(t(X0, y, f"→ Stack: {STACK}", 28, c["dim"]))
 
-    # --- stats ---
+    # --- stack (plakietki) ---
     y += 80
-    parts.append(prompt(y, "gh stats", c))
-    y += 30
-    boxes = [
-        (stats["total"], "contributions"),
-        (stats["current"], "current streak"),
-        (stats["longest"], "longest streak"),
-        (stats["commits"], "commits / rok"),
-        (stats["stars"], "stars"),
-    ]
-    gap = 24
-    bw = (W - 2 * X0 - gap * (len(boxes) - 1)) / len(boxes)
-    bh = 150
-    for i, (num, label) in enumerate(boxes):
-        bx = X0 + i * (bw + gap)
-        parts.append(f'<rect x="{bx:.1f}" y="{y}" width="{bw:.1f}" height="{bh}" rx="14" '
-                     f'fill="{c["box"]}" stroke="{c["border"]}" stroke-width="2"/>')
-        cx = bx + bw / 2
-        parts.append(t(f"{cx:.1f}", y + 82, str(num), 60, c["fg"], SANS, 700, "middle"))
-        parts.append(t(f"{cx:.1f}", y + 122, label, 22, c["dim"], anchor="middle"))
+    parts.append(prompt(y, "stack", c))
+    y += 25
+    bh, gap, x = 52, 14, X0
+    for raw in badges(c):
+        w, h = svg_size(raw)
+        bw = w * bh / h
+        if x + bw > W - X0:
+            x, y = X0, y + bh + gap
+        parts.append(f'<image href="{data_uri(raw, "image/svg+xml")}" x="{x:.1f}" y="{y}" '
+                     f'width="{bw:.1f}" height="{bh}"/>')
+        x += bw + gap
     y += bh
+
+    # --- statystyki (karty) ---
+    got = cards(user, c)
+    if got:
+        y += 80
+        parts.append(prompt(y, "gh stats", c))
+        y += 25
+        sizes = [svg_size(r) for r in got]
+        g = 24
+        # obie karty na te sama wysokosc i cala szerokosc panelu
+        ch = (W - 2 * X0 - g * (len(got) - 1)) / sum(w / h for w, h in sizes)
+        x = X0
+        for raw, (w, h) in zip(got, sizes):
+            cw = w * ch / h
+            parts.append(f'<image href="{data_uri(raw, "image/svg+xml")}" x="{x:.1f}" y="{y}" '
+                         f'width="{cw:.1f}" height="{ch:.1f}"/>')
+            x += cw + g
+        y += ch
 
     # --- snake ---
     y += 80
@@ -194,7 +226,7 @@ def build(stats, theme, header, snake, user):
     y += 50
     H = int(y)
 
-    style = (fonts +
+    style = (saira + mono_fonts() +
              "text{white-space:pre}"
              ".p-blink{animation:p-blink 1.05s step-end infinite}@keyframes p-blink{50%{opacity:0}}"
              ".p-arrow{animation:p-arrow 1.4s ease-in-out infinite}"
@@ -208,7 +240,6 @@ def build(stats, theme, header, snake, user):
 <path d="M0 20 a20 20 0 0 1 20 -20 h{W - 40} a20 20 0 0 1 20 20 v40 h-{W}z" fill="{c["bar"]}"/>
 <rect y="58" width="{W}" height="2" fill="{c["border"]}"/>
 <circle cx="36" cy="30" r="9" fill="#ff5f57"/><circle cx="66" cy="30" r="9" fill="#febc2e"/><circle cx="96" cy="30" r="9" fill="#28c840"/>
-{t(W / 2, 38, f"@{user} — zsh", 24, c["dim"], anchor="middle")}
 {chr(10).join(parts)}
 <rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="19" fill="none" stroke="{c["border"]}" stroke-width="2"/>
 </svg>
@@ -222,9 +253,7 @@ if __name__ == "__main__":
     ap.add_argument("--header", required=True)
     ap.add_argument("--snake", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--mock")
     a = ap.parse_args()
-    stats = json.loads(a.mock) if a.mock else fetch_stats(a.user, os.environ["GITHUB_TOKEN"])
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
-    open(a.out, "w", encoding="utf-8").write(build(stats, a.theme, a.header, a.snake, a.user))
-    print("ok", a.out, stats)
+    open(a.out, "w", encoding="utf-8").write(build(a.theme, a.header, a.snake, a.user))
+    print("ok", a.out)
