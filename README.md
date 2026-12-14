@@ -22,7 +22,7 @@ $ cat about.txt
 </p>
 
 <p align="center">
-  <a href="https://kovalczyq.github.io/kovalczyq/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://kovalczyq.github.io/kovalczyq/github-snake-dark.svg"><img alt="snake" src="https://kovalczyq.github.io/kovalczyq/github-snake.svg" width="100%"></picture></a>
+  <a href="https://kovalczyq.github.io/kovalczyq/"><picture><source media="(prefers-color-scheme: dark)" srcset="https://kovalczyq.github.io/kovalczyq/github-snake-dark.svg?v=2"><img alt="snake" src="https://kovalczyq.github.io/kovalczyq/github-snake.svg?v=2" width="100%"></picture></a>
 </p>
 
 <details>
