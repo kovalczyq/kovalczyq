@@ -5,8 +5,7 @@
 
 ```bash
 $ cat about.txt
-→ Koduję po godzinach, z pasji
-→ Głównie C++, gry i modpacki
+→ Głównie C++, aplikacje i cheaty
 → Aktualnie: uczę się czegoś nowego każdego dnia
 ```
 
