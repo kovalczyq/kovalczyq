@@ -38,6 +38,8 @@ jobs:
             --header art/header-dark.svg --out dist/data.json
           python3 scripts/calendar.py --data dist/data.json --theme dark --out dist/calendar-dark.svg
           python3 scripts/calendar.py --data dist/data.json --theme light --out dist/calendar-light.svg
+          python3 scripts/cards.py --data dist/data.json --theme dark --out dist
+          python3 scripts/cards.py --data dist/data.json --theme light --out dist
           cp index.html dist/index.html
           cp -r art dist/art
           touch dist/.nojekyll
